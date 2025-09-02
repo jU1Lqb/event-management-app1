@@ -2,7 +2,6 @@ import React, { useContext, useEffect } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from './contexts/AuthContext';
 import { DataContext } from './contexts/DataContext';
-import { ToastContext } from './contexts/ToastContext';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import LoadingSpinner from './components/LoadingSpinner';
@@ -26,20 +25,14 @@ import AttendancePage from './pages/AttendancePage';
 import EventDetailsPage from './pages/EventDetailsPage';
 import ReviewsPage from './pages/ReviewsPage';
 
+
 const ProtectedLayout = () => ( <div className="flex min-h-screen"> <Sidebar /> <main className="flex-1 bg-gray-100"> <Header /> <div className="p-8"> <Outlet /> </div> </main> </div> );
 
 const App = () => {
-    const { user, isAuthReady, isLoading: authLoading, fetchUserData } = useContext(AuthContext);
+    const { user, isAuthReady, isLoading: authLoading } = useContext(AuthContext);
     const { isLoading: dataLoading } = useContext(DataContext);
-    const { addToast } = useContext(ToastContext);
     const navigate = useNavigate();
     const location = useLocation();
-
-    useEffect(() => {
-        if (isAuthReady) {
-            fetchUserData(user, addToast);
-        }
-    }, [isAuthReady, user, fetchUserData, addToast]);
 
     useEffect(() => {
         if (isAuthReady && user) {
@@ -63,6 +56,7 @@ const App = () => {
                 <Route path="/" element={user ? <Navigate to="/dashboard" /> : <LandingPage />} />
                 <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <LoginPage />} />
                 <Route path="/signup" element={user ? <Navigate to="/dashboard" /> : <SignUpPage />} />
+
                 <Route element={user ? <ProtectedLayout /> : <Navigate to="/login" />}>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/events" element={<EventsPage />} />
@@ -79,6 +73,7 @@ const App = () => {
                     <Route path="/attendance" element={<AttendancePage />} />
                     <Route path="/event-details/:eventId" element={<EventDetailsPage />} />
                 </Route>
+                
                 <Route path="*" element={<Navigate to="/" />} />
             </Routes>
         </div>
